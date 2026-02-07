@@ -1,0 +1,295 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ANVÄNDARE & AUTENTISERING
+// ==========================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?
+  role          UserRole  @default(CONSULTANT)
+  avatar        String?
+  phone         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relationer
+  timeEntries   TimeEntry[]
+  assignments   Assignment[]
+  createdTasks  Task[]          @relation("TaskCreator")
+  assignedTasks Task[]          @relation("TaskAssignee")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  CONSULTANT
+  CLIENT
+}
+
+// ==========================================
+// KUNDER & CRM
+// ==========================================
+
+model Client {
+  id            String    @id @default(cuid())
+  name          String
+  orgNumber     String?   @unique
+  email         String?
+  phone         String?
+  address       String?
+  city          String?
+  zipCode       String?
+  country       String?   @default("Sverige")
+  website       String?
+  notes         String?
+  status        ClientStatus @default(ACTIVE)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relationer
+  contacts      Contact[]
+  projects      Project[]
+  invoices      Invoice[]
+  approvalTokens ApprovalToken[]
+}
+
+enum ClientStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+  CHURNED
+}
+
+model Contact {
+  id            String    @id @default(cuid())
+  name          String
+  email         String?
+  phone         String?
+  title         String?
+  isPrimary     Boolean   @default(false)
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// ==========================================
+// PROJEKT & UPPDRAG
+// ==========================================
+
+model Project {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  status        ProjectStatus @default(ACTIVE)
+  startDate     DateTime?
+  endDate       DateTime?
+  hourlyRate    Decimal?  @db.Decimal(10, 2)
+  budget        Decimal?  @db.Decimal(10, 2)
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relationer
+  assignments   Assignment[]
+  timeEntries   TimeEntry[]
+  invoices      Invoice[]
+}
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+model Assignment {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role          String?   // T.ex. "Utvecklare", "Projektledare"
+  hourlyRate    Decimal?  @db.Decimal(10, 2) // Kan åsidosätta projektets rate
+  startDate     DateTime?
+  endDate       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, projectId])
+}
+
+// ==========================================
+// TIDRAPPORTERING
+// ==========================================
+
+model TimeEntry {
+  id            String    @id @default(cuid())
+  date          DateTime  @db.Date
+  hours         Decimal   @db.Decimal(4, 2)
+  description   String?
+  entryType     TimeEntryType @default(CLIENT_PROJECT)
+  status        TimeEntryStatus @default(PENDING)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId     String?   // Nullable - inte alltid kopplat till projekt
+  project       Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  absenceType   AbsenceType? // För frånvaro
+  internalType  InternalTimeType? // För intern tid
+  invoiceId     String?
+  invoice       Invoice?  @relation(fields: [invoiceId], references: [id])
+  approvedAt    DateTime?
+  approvedBy    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId, date])
+  @@index([projectId, date])
+  @@index([status])
+  @@index([entryType])
+}
+
+// Typ av tidrapport
+enum TimeEntryType {
+  CLIENT_PROJECT  // Kundprojekt (fakturerbart)
+  INTERNAL        // Intern tid (ej fakturerbart)
+  ABSENCE         // Frånvaro
+}
+
+// Frånvarotyper
+enum AbsenceType {
+  SICK            // Sjukdom
+  VAB             // Vård av barn
+  VACATION        // Semester
+  PARENTAL        // Föräldraledighet
+  COMP_TIME       // Kompledighet
+  LEAVE           // Tjänstledighet
+  OTHER_ABSENCE   // Annan frånvaro
+}
+
+// Intern tid (ej fakturerbar)
+enum InternalTimeType {
+  INTERNAL_MEETING  // Internt möte
+  TRAINING          // Utbildning
+  ADMIN             // Administration
+  SALES             // Försäljning/kundmöten
+  RECRUITMENT       // Rekrytering
+  BENCH             // Mellan uppdrag
+  OTHER_INTERNAL    // Övrigt internt
+}
+
+enum TimeEntryStatus {
+  PENDING     // Ej inskickad
+  SUBMITTED   // Inskickad för godkännande
+  APPROVED    // Godkänd av kund/chef
+  REJECTED    // Avvisad
+  INVOICED    // Fakturerad
+}
+
+// Token för kundgodkännande
+model ApprovalToken {
+  id            String    @id @default(cuid())
+  token         String    @unique @default(cuid())
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  periodStart   DateTime  @db.Date
+  periodEnd     DateTime  @db.Date
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+// ==========================================
+// FAKTURERING
+// ==========================================
+
+model Invoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id])
+  projectId     String?
+  project       Project?  @relation(fields: [projectId], references: [id])
+  issueDate     DateTime  @db.Date
+  dueDate       DateTime  @db.Date
+  status        InvoiceStatus @default(DRAFT)
+  subtotal      Decimal   @db.Decimal(10, 2)
+  vatRate       Decimal   @default(0.25) @db.Decimal(4, 2)
+  vatAmount     Decimal   @db.Decimal(10, 2)
+  total         Decimal   @db.Decimal(10, 2)
+  notes         String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relationer
+  timeEntries   TimeEntry[]
+  lineItems     InvoiceLineItem[]
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+model InvoiceLineItem {
+  id            String    @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description   String
+  quantity      Decimal   @db.Decimal(10, 2)
+  unitPrice     Decimal   @db.Decimal(10, 2)
+  amount        Decimal   @db.Decimal(10, 2)
+  createdAt     DateTime  @default(now())
+}
+
+// ==========================================
+// UPPGIFTER
+// ==========================================
+
+model Task {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  status        TaskStatus @default(TODO)
+  priority      TaskPriority @default(MEDIUM)
+  dueDate       DateTime?
+  createdById   String
+  createdBy     User      @relation("TaskCreator", fields: [createdById], references: [id])
+  assignedToId  String?
+  assignedTo    User?     @relation("TaskAssignee", fields: [assignedToId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
