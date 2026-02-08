@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronLeft, ChevronRight, Plus, Send } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
     getWeekDays,
     getWeekNumber,
@@ -47,77 +47,8 @@ export function TimesheetGrid() {
     const weekDays = getWeekDays(currentDate)
     const weekNumber = getWeekNumber(currentDate)
 
-    // Demo-data för entries
-    useEffect(() => {
-        const demoEntries: TimeEntry[] = [
-            {
-                id: '1',
-                date: formatDate(weekDays[0]),
-                hours: 8,
-                description: 'Frontend-utveckling',
-                entryType: 'CLIENT_PROJECT',
-                status: 'APPROVED',
-                userId: 'u1',
-                projectId: '1',
-                project: demoProjects[0],
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            },
-            {
-                id: '2',
-                date: formatDate(weekDays[1]),
-                hours: 7.5,
-                description: 'API-integration',
-                entryType: 'CLIENT_PROJECT',
-                status: 'SUBMITTED',
-                userId: 'u1',
-                projectId: '1',
-                project: demoProjects[0],
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            },
-            {
-                id: '3',
-                date: formatDate(weekDays[2]),
-                hours: 4,
-                description: 'Möte med kund',
-                entryType: 'CLIENT_PROJECT',
-                status: 'PENDING',
-                userId: 'u1',
-                projectId: '2',
-                project: demoProjects[1],
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            },
-            {
-                id: '4',
-                date: formatDate(weekDays[2]),
-                hours: 4,
-                description: 'Internt möte',
-                entryType: 'INTERNAL',
-                internalType: 'INTERNAL_MEETING',
-                status: 'PENDING',
-                userId: 'u1',
-                projectId: null,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            },
-            {
-                id: '5',
-                date: formatDate(weekDays[4]),
-                hours: 8,
-                description: 'Sjuk',
-                entryType: 'ABSENCE',
-                absenceType: 'SICK',
-                status: 'APPROVED',
-                userId: 'u1',
-                projectId: null,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            },
-        ]
-        setEntries(demoEntries)
-    }, []) // Only run once on mount
+    // Entries laddas från API/databas i produktion
+    // Nu börjar den tom tills användaren lägger till tid
 
     const handlePrevWeek = () => setCurrentDate(navigateWeek(currentDate, 'prev'))
     const handleNextWeek = () => setCurrentDate(navigateWeek(currentDate, 'next'))
@@ -303,7 +234,7 @@ export function TimesheetGrid() {
                             entryType="CLIENT_PROJECT"
                             weekDays={weekDays}
                             entries={entries.filter(e => e.projectId === project.id && e.entryType === 'CLIENT_PROJECT')}
-                            onAddEntry={(date) => handleAddEntry(date, 'CLIENT_PROJECT')}
+                            onAddEntry={(date: string) => handleAddEntry(date, 'CLIENT_PROJECT')}
                             onEditEntry={handleEditEntry}
                             onDeleteEntry={handleDeleteEntry}
                         />
@@ -320,10 +251,10 @@ export function TimesheetGrid() {
                         entryType="INTERNAL"
                         weekDays={weekDays}
                         entries={entries.filter(e => e.entryType === 'INTERNAL')}
-                        onAddEntry={(date) => handleAddEntry(date, 'INTERNAL')}
+                        onAddEntry={(date: string) => handleAddEntry(date, 'INTERNAL')}
                         onEditEntry={handleEditEntry}
                         onDeleteEntry={handleDeleteEntry}
-                        getEntryLabel={(entry) => entry.internalType ? `${internalTypeEmojis[entry.internalType]} ${internalTypeLabels[entry.internalType]}` : 'Intern'}
+                        getEntryLabel={(entry: TimeEntry) => entry.internalType ? `${internalTypeEmojis[entry.internalType]} ${internalTypeLabels[entry.internalType]}` : 'Intern'}
                     />
                 </div>
 
@@ -337,10 +268,10 @@ export function TimesheetGrid() {
                         entryType="ABSENCE"
                         weekDays={weekDays}
                         entries={entries.filter(e => e.entryType === 'ABSENCE')}
-                        onAddEntry={(date) => handleAddEntry(date, 'ABSENCE')}
+                        onAddEntry={(date: string) => handleAddEntry(date, 'ABSENCE')}
                         onEditEntry={handleEditEntry}
                         onDeleteEntry={handleDeleteEntry}
-                        getEntryLabel={(entry) => entry.absenceType ? `${absenceTypeEmojis[entry.absenceType]} ${absenceTypeLabels[entry.absenceType]}` : 'Frånvaro'}
+                        getEntryLabel={(entry: TimeEntry) => entry.absenceType ? `${absenceTypeEmojis[entry.absenceType]} ${absenceTypeLabels[entry.absenceType]}` : 'Frånvaro'}
                     />
                 </div>
 
