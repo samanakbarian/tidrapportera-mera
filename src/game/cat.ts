@@ -15,8 +15,10 @@ export interface CatPose {
   turn: number;
 }
 
-const FUR = "#c9904b";
-const FUR_DARK = "#6b4321";
+// A white cat. Kept just off-white so the tone mapper has somewhere to go,
+// with barely-there grey ghost markings for form.
+const FUR = "#ebe8e2";
+const FUR_DARK = "#bdbab1";
 
 /**
  * The cat is built from primitives at runtime: 4 jointed legs, a spring of a
@@ -48,13 +50,14 @@ export class Cat {
       roughness: 0.92,
       metalness: 0,
     });
-    const dark = new THREE.MeshStandardMaterial({ color: "#4a3120", roughness: 0.9 });
+    const dark = new THREE.MeshStandardMaterial({ color: "#cdc9c0", roughness: 0.9 });
     const pink = new THREE.MeshStandardMaterial({ color: "#e79b9b", roughness: 0.75 });
-    const white = new THREE.MeshStandardMaterial({ color: "#e6d0ae", roughness: 0.88 });
+    const white = new THREE.MeshStandardMaterial({ color: "#fdfcf8", roughness: 0.88 });
+    // White cats and blue eyes belong together.
     const eyeMat = new THREE.MeshStandardMaterial({
-      color: "#2b6f3a",
-      emissive: new THREE.Color("#6ac47a"),
-      emissiveIntensity: 0.55,
+      color: "#2c6ba8",
+      emissive: new THREE.Color("#8fd0ff"),
+      emissiveIntensity: 0.5,
       roughness: 0.2,
     });
     const pupil = new THREE.MeshBasicMaterial({ color: "#0a0d0a" });

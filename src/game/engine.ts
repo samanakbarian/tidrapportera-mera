@@ -8,6 +8,7 @@ import { Cat } from "./cat";
 import { GameAudio } from "./audio";
 import { Input } from "./input";
 import { Birds, Pickups } from "./pickups";
+import { Monkeys } from "./monkeys";
 import { Player } from "./player";
 import { Sky } from "./sky";
 
@@ -18,6 +19,8 @@ export interface HudState {
   fishTotal: number;
   cream: number;
   birds: number;
+  monkeys: number;
+  monkeyTotal: number;
   score: number;
   stamina: number;
   time: number;
@@ -31,6 +34,7 @@ export interface HudState {
   map: {
     player: { x: number; z: number; yaw: number };
     fish: { x: number; z: number }[];
+    monkeys: { x: number; z: number }[];
     landmarks: { x: number; z: number; found: boolean }[];
   };
 }
@@ -41,6 +45,7 @@ export interface GameCallbacks {
 }
 
 const FISH_TOTAL = 30;
+const MONKEY_TOTAL = 12;
 
 export class Game {
   readonly input: Input;
@@ -56,6 +61,7 @@ export class Game {
   private player: Player;
   private pickups: Pickups;
   private birds: Birds;
+  private monkeys: Monkeys;
   private sun: THREE.DirectionalLight;
   private catLight: THREE.PointLight;
 
@@ -148,6 +154,8 @@ export class Game {
     this.scene.add(this.pickups.group);
     this.birds = new Birds(this.world);
     this.scene.add(this.birds.group);
+    this.monkeys = new Monkeys(this.world, MONKEY_TOTAL);
+    this.scene.add(this.monkeys.group);
 
     // A soft warm light travelling with the cat keeps it readable at night.
     this.catLight = new THREE.PointLight(0xffe6cc, 0.8, 5, 2);
@@ -202,6 +210,7 @@ export class Game {
           stam: Math.round(this.player.stamina * 100) / 100,
           yaw: Math.round(this.player.camYaw * 100) / 100,
           found: this.world.landmarks.filter((l) => l.found).map((l) => l.name),
+          parade: this.monkeys.paradeDebug(this.player.position),
         }),
       };
     }
@@ -291,6 +300,30 @@ export class Game {
       this.showToast("Grädde", "Stamina restored. Purring at maximum.");
     }
 
+    const rescued = this.monkeys.update(dt, this.elapsed, p, this.player.yaw);
+    if (rescued) {
+      this.score += 150 * rescued;
+      this.audio.squeak();
+      this.pickups.burst(
+        p.clone().setY(p.y + 0.35),
+        new THREE.Color("#ffd08a"),
+        20 * rescued,
+      );
+      if (this.monkeys.rescued === MONKEY_TOTAL) {
+        this.showToast(
+          "Hela apflocken!",
+          `All ${MONKEY_TOTAL} monkeys found. They are following you and they are not going home.`,
+        );
+      } else if (this.monkeys.rescued === 1) {
+        this.showToast("En liten apa!", "It has decided you are its cat now. It will follow you.");
+      } else {
+        this.showToast(
+          "Apa hittad",
+          `${this.monkeys.rescued} of ${MONKEY_TOTAL} monkeys are trailing along behind you.`,
+        );
+      }
+    }
+
     const startled = this.birds.update(dt, this.elapsed, p, meowed);
     if (startled) {
       this.birdsScared += startled;
@@ -353,6 +386,8 @@ export class Game {
       fishTotal: FISH_TOTAL,
       cream: this.pickups.creamTaken,
       birds: this.birdsScared,
+      monkeys: this.monkeys.rescued,
+      monkeyTotal: MONKEY_TOTAL,
       score: this.score,
       stamina: this.player.stamina,
       time: this.elapsed,
@@ -365,6 +400,7 @@ export class Game {
       map: {
         player: { x: this.player.position.x, z: this.player.position.z, yaw: this.player.yaw },
         fish: remaining,
+        monkeys: this.monkeys.remaining,
         landmarks: this.world.landmarks.map((l) => ({
           x: l.position.x,
           z: l.position.z,

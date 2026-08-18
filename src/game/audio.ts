@@ -189,6 +189,32 @@ export class GameAudio {
     this.noiseBurst(500, 1.5, 0.25, 0.12, 260);
   }
 
+  /** A small delighted monkey: two quick rising chirps. */
+  squeak() {
+    if (!this.ctx || !this.master) return;
+    const t0 = this.ctx.currentTime;
+    for (let i = 0; i < 2; i++) {
+      const t = t0 + i * 0.11;
+      const osc = this.ctx.createOscillator();
+      osc.type = "triangle";
+      const base = 1150 + Math.random() * 250 + i * 220;
+      osc.frequency.setValueAtTime(base * 0.7, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.35, t + 0.05);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.95, t + 0.09);
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.value = 3;
+      bp.frequency.value = base;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+      osc.connect(bp).connect(g).connect(this.master);
+      osc.start(t);
+      osc.stop(t + 0.12);
+    }
+  }
+
   fanfare() {
     if (!this.ctx || !this.master) return;
     const t0 = this.ctx.currentTime;

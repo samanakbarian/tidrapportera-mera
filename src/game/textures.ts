@@ -310,11 +310,11 @@ export function furTexture(base = "#c68b46", stripe = "#6b4321", seed = 91) {
 
   // Darker along the spine, lighter towards the belly (U = 0.25 and 0.75).
   const shade = ctx.createLinearGradient(0, 0, S, 0);
-  shade.addColorStop(0, "rgba(255,246,232,0.30)");
-  shade.addColorStop(0.28, "rgba(60,40,24,0.22)");
-  shade.addColorStop(0.55, "rgba(255,246,232,0.34)");
-  shade.addColorStop(0.8, "rgba(60,40,24,0.20)");
-  shade.addColorStop(1, "rgba(255,246,232,0.30)");
+  shade.addColorStop(0, "rgba(255,255,255,0.30)");
+  shade.addColorStop(0.28, "rgba(96,98,104,0.20)");
+  shade.addColorStop(0.55, "rgba(255,255,255,0.34)");
+  shade.addColorStop(0.8, "rgba(96,98,104,0.18)");
+  shade.addColorStop(1, "rgba(255,255,255,0.30)");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, S, S);
 

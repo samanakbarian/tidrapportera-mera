@@ -70,6 +70,14 @@ export function Minimap({ map, size = 168 }: { map: HudState["map"]; size?: numb
       ctx.fill();
     }
 
+    // Monkeys still waiting to be found.
+    for (const m of map.monkeys) {
+      ctx.fillStyle = "#ffc07a";
+      ctx.beginPath();
+      ctx.arc(sx(m.x), sy(m.z), 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Landmarks.
     for (const l of map.landmarks) {
       ctx.beginPath();

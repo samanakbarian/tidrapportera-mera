@@ -39,9 +39,14 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Katten i Umeå — a 3D cat game
 
-A browser game living at **[/katt](http://localhost:3000/katt)**. You are a cat on a
-January night in Umeå: find thirty herring, discover nine landmarks, climb Sara
-Kulturhus, and startle as many pigeons as possible.
+A browser game living at **[/katt](http://localhost:3000/katt)**. You are a white
+cat on a January night in Umeå: find thirty herring, rescue twelve small
+monkeys, discover nine landmarks, climb Sara Kulturhus, and startle as many
+pigeons as possible.
+
+Each monkey you find decides you are its cat and joins a little parade that
+follows your exact path for the rest of the night — round corners, over the
+bridges, up onto the roofs.
 
 Nothing is downloaded at runtime — the city, the cat, every texture and every
 sound is generated procedurally in the browser with three.js, canvas 2D and the
@@ -74,6 +79,11 @@ the south bank, and about a thousand birches, because Umeå is Björkarnas stad.
 Umeälven is frozen at the edges with an open channel mid-stream. Cats do not
 enjoy the open channel.
 
+The twelve monkeys are hand-placed: the market square, the Rådhuset tower
+gallery, the roofs of Väven and Norrlandsoperan, the church tower, both bridges,
+Bildmuseet, out on the frozen pond, the far end of the birch alley, a garden in
+Teg, and the very top of Sara Kulturhus.
+
 ### Source layout
 
 ```
@@ -84,6 +94,7 @@ src/game/
   player.ts     movement, AABB collision, climbing, third-person camera
   sky.ts        sky dome, stars, aurora shader, snowfall
   pickups.ts    herring, saucers of cream, scareable birds
+  monkeys.ts    the twelve monkeys and the parade that follows the cat
   textures.ts   every texture, drawn into a canvas at load time
   audio.ts      synthesised meow, purr, footfalls, splash
   input.ts      keyboard, pointer lock, touch

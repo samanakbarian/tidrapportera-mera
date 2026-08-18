@@ -11,6 +11,8 @@ const EMPTY_HUD: HudState = {
   fishTotal: 30,
   cream: 0,
   birds: 0,
+  monkeys: 0,
+  monkeyTotal: 12,
   score: 0,
   stamina: 1,
   time: 0,
@@ -20,7 +22,7 @@ const EMPTY_HUD: HudState = {
   climbing: false,
   wet: false,
   fps: 60,
-  map: { player: { x: 0, z: 0, yaw: 0 }, fish: [], landmarks: [] },
+  map: { player: { x: 0, z: 0, yaw: 0 }, fish: [], monkeys: [], landmarks: [] },
 };
 
 function formatTime(t: number) {
@@ -169,6 +171,14 @@ export function CatGame() {
                   strömming
                 </span>
               </div>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <span className="text-xl">🐒</span>
+                <span className="text-xl font-bold tabular-nums">
+                  {hud.monkeys}
+                  <span className="text-sm font-normal text-white/50">/{hud.monkeyTotal}</span>
+                </span>
+                <span className="ml-1 text-xs uppercase tracking-widest text-white/50">apor</span>
+              </div>
               <div className="mt-2 flex gap-4 text-xs text-white/70">
                 <span>🏛 {foundCount}/{hud.landmarks.length} platser</span>
                 <span>🕊 {hud.birds}</span>
@@ -264,9 +274,9 @@ export function CatGame() {
               Katten i Umeå
             </h1>
             <p className="mt-3 text-lg text-white/70">
-              A winter night in the city of birches. You are a cat. There are thirty herring
-              scattered across town, nine landmarks to find, and a great many pigeons who have not
-              yet been startled.
+              A winter night in the city of birches. You are a white cat. There are thirty herring
+              scattered across town, twelve small monkeys who would very much like to be found, nine
+              landmarks, and a great many pigeons who have not yet been startled.
             </p>
 
             <div className="mt-7 flex items-center justify-center gap-2">
@@ -303,7 +313,8 @@ export function CatGame() {
               <div><Key>E</Key> meow (scares birds)</div>
             </div>
             <p className="mt-6 text-xs text-white/35">
-              Tip: cats climb. Sara Kulturhus is twenty floors tall and there is a fish on the roof.
+              Tip: cats climb. Sara Kulturhus is twenty floors tall, and there is a herring on the
+              roof — and a monkey.
             </p>
           </div>
         </Overlay>
@@ -325,8 +336,9 @@ export function CatGame() {
         <Overlay>
           <div className="max-w-md text-center">
             <h2 className="text-3xl font-bold">Paus</h2>
-            <div className="mt-5 grid grid-cols-3 gap-3 text-sm">
+            <div className="mt-5 grid grid-cols-4 gap-3 text-sm">
               <Stat label="Strömming" value={`${hud.fish}/${hud.fishTotal}`} />
+              <Stat label="Apor" value={`${hud.monkeys}/${hud.monkeyTotal}`} />
               <Stat label="Platser" value={`${foundCount}/${hud.landmarks.length}`} />
               <Stat label="Poäng" value={hud.score.toLocaleString("sv-SE")} />
             </div>
